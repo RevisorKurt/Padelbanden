@@ -4,6 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="theme-color" content="#f4f7f2">
+	<link rel="apple-touch-icon" href="Sokker.jpeg">
 	<title>Padelbanden</title>
 	<style>
 		:root {
@@ -28,7 +29,9 @@
 		}
 		main { width: min(100%, 520px); margin: 0 auto; }
 		.eyebrow { margin: 0 0 8px; color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+		header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 25px; }
 		h1 { margin: 0; font-size: clamp(32px, 9vw, 44px); letter-spacing: -.055em; line-height: 1.04; }
+		.padel-mark { width: clamp(78px, 22vw, 104px); height: clamp(78px, 22vw, 104px); flex: 0 0 auto; object-fit: cover; border-radius: 50%; }
 		.intro { margin: 12px 0 25px; color: var(--muted); line-height: 1.5; font-size: 15px; }
 		.panel { padding: 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); box-shadow: 0 10px 30px #17352b08; }
 		.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
@@ -87,6 +90,7 @@
 	<main>
 		<header>
 			<h1>Padelbanden</h1>
+			<img class="padel-mark" src="Sokker.jpeg" alt="Sokker">
 		</header>
 
 		<section class="panel" aria-labelledby="roster-title">
