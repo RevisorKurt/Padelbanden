@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#f4f7f2">
+	<title>Padelbanden</title>
+	<style>
+		:root {
+			color-scheme: light;
+			--ink: #17352b;
+			--muted: #718078;
+			--green: #237a53;
+			--lime: #d7f36a;
+			--paper: #f4f7f2;
+			--card: #fff;
+			--line: #e5ebe4;
+			--danger: #a63d35;
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+		}
+		* { box-sizing: border-box; }
+		body {
+			margin: 0;
+			min-height: 100vh;
+			padding: max(24px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+			background: var(--paper);
+			color: var(--ink);
+		}
+		main { width: min(100%, 520px); margin: 0 auto; }
+		.eyebrow { margin: 0 0 8px; color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+		h1 { margin: 0; font-size: clamp(32px, 9vw, 44px); letter-spacing: -.055em; line-height: 1.04; }
+		.intro { margin: 12px 0 25px; color: var(--muted); line-height: 1.5; font-size: 15px; }
+		.panel { padding: 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); box-shadow: 0 10px 30px #17352b08; }
+		.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+		h2 { margin: 0; font-size: 18px; letter-spacing: -.025em; }
+		.count { color: var(--muted); font-size: 13px; }
+		form { display: flex; gap: 9px; margin-bottom: 16px; }
+		.setup-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+		.setup-options label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
+		.setup-options select, .setup-options input { width: 100%; height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfa; color: var(--ink); font: inherit; font-size: 14px; }
+		.setup-options select:focus, .setup-options input:focus { border-color: var(--green); outline: none; box-shadow: 0 0 0 3px #237a5319; }
+		.partner-picker { position: relative; min-width: 0; }
+		.partner-picker > span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
+		.partner-picker details { position: relative; }
+		.partner-picker summary { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 10px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfa; color: var(--ink); font-size: 14px; cursor: pointer; }
+		.partner-picker summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+		.partner-list { position: absolute; z-index: 2; top: 49px; right: 0; left: 0; max-height: 220px; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 8px 24px #17352b18; }
+		.partner-option { display: flex; align-items: center; gap: 9px; padding: 9px 7px; color: var(--ink); font-size: 14px; cursor: pointer; }
+		.partner-option input { width: 17px; height: 17px; margin: 0; accent-color: var(--green); }
+		.partner-empty { margin: 7px; color: var(--muted); font-size: 13px; }
+		input {
+			min-width: 0; flex: 1; height: 48px; padding: 0 14px; border: 1px solid var(--line);
+			border-radius: 13px; background: #fbfcfa; color: var(--ink); font: inherit; font-size: 16px; outline: none;
+		}
+		input:focus { border-color: var(--green); box-shadow: 0 0 0 3px #237a5319; }
+		button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+		.add-button { width: 48px; height: 48px; border: 0; border-radius: 13px; background: var(--green); color: white; font-size: 25px; font-weight: 400; }
+		.roster { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+		.player { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 6px 6px 11px; border: 1px solid var(--line); border-radius: 14px; }
+		.player-toggle { display: flex; align-items: center; flex: 1; min-width: 0; gap: 10px; padding: 4px 0; border: 0; background: none; color: var(--ink); text-align: left; font-size: 15px; }
+		.dot { width: 11px; height: 11px; flex: 0 0 11px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px #237a5312; }
+		.player.inactive .player-toggle { color: #929c95; text-decoration: line-through; }
+		.player.inactive .dot { background: #c5cdc6; box-shadow: none; }
+		.status { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+		.remove-button { display: grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 10px; background: transparent; color: #89948c; font-size: 21px; }
+		.remove-button:active { background: #f2f4f1; }
+		.empty { padding: 17px 10px; color: var(--muted); text-align: center; font-size: 14px; }
+		.generate { width: 100%; min-height: 54px; margin-top: 16px; border: 0; border-radius: 15px; background: var(--lime); color: #193522; font-size: 16px; font-weight: 800; box-shadow: 0 5px 0 #c6df58; }
+		.generate:active { transform: translateY(2px); box-shadow: 0 3px 0 #c6df58; }
+		.distribute { width: 100%; min-height: 46px; margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; background: white; color: var(--green); font-size: 14px; font-weight: 750; }
+		.message { margin: 12px 2px 0; color: var(--danger); font-size: 14px; line-height: 1.4; }
+		[hidden] { display: none !important; }
+		.results { margin-top: 20px; }
+		.results-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+		.results-title span { color: var(--muted); font-size: 12px; }
+		.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+		.team-card { min-width: 0; padding: 15px 13px; border: 1px solid var(--line); border-radius: 17px; background: var(--card); }
+		.team-card h3 { margin: 0 0 12px; color: var(--green); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+		.team-card p { margin: 7px 0 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 650; }
+		.sitting { margin-top: 10px; padding: 15px; border-radius: 16px; background: #e9eee7; }
+		.sitting h3 { margin: 0 0 8px; font-size: 13px; }
+		.sitting p { margin: 0; color: #58675e; font-size: 14px; line-height: 1.5; }
+		@media (max-width: 360px) { body { padding-right: 13px; padding-left: 13px; } .panel { padding: 16px; } .status { font-size: 11px; } }
+	</style>
+</head>
+<body>
+	<main>
+		<header>
+			<h1>Padelbanden</h1>
+		</header>
+
+		<section class="panel" aria-labelledby="roster-title">
+			<div class="section-heading">
+				<h2 id="roster-title">Spillerliste</h2>
+				<span class="count" id="player-count">0 spillere</span>
+			</div>
+			<form id="add-form">
+				<input id="player-name" type="text" placeholder="Tilføj en spiller" maxlength="40" autocomplete="off" aria-label="Spillernavn">
+				<button class="add-button" type="submit" aria-label="Tilføj spiller">+</button>
+			</form>
+			<div class="setup-options">
+				<label for="team-one-player">Hold 1-spiller
+					<select id="team-one-player" aria-label="Vælg Hold 1-spiller"></select>
+				</label>
+				<div class="partner-picker">
+					<span>Partnere</span>
+					<details id="partner-picker">
+						<summary id="partner-summary">Vælg spillere</summary>
+						<div class="partner-list" id="partner-list"></div>
+					</details>
+				</div>
+			</div>
+			<ul class="roster" id="roster" aria-label="Spillere"></ul>
+			<p class="empty" id="empty-roster">Din spillerliste er tom. Tilføj din første spiller ovenfor.</p>
+			<button class="generate" id="generate" type="button">Generer hold</button>
+			<button class="distribute" id="distribute" type="button">Fordel alle spillere tilfældigt</button>
+			<p class="message" id="error-message" role="alert" hidden></p>
+		</section>
+
+		<section class="results" id="results" aria-live="polite" hidden>
+			<div class="results-title"><h2>Dine hold</h2><span>Tilfældig lodtrækning</span></div>
+			<div class="teams">
+				<article class="team-card"><h3>Hold 1</h3><div id="team-one"></div></article>
+				<article class="team-card"><h3>Hold 2</h3><div id="team-two"></div></article>
+			</div>
+			<div class="sitting" id="sitting-card" hidden>
+				<h3>Sidder over</h3>
+				<p id="sitting-list"></p>
+			</div>
+		</section>
+	</main>
+
+	<script>
+		(() => {
+			const players = [
+				{ name: 'Tommy', active: true },
+				{ name: 'Rune', active: true },
+				{ name: 'Jesper', active: true },
+				{ name: 'Thomas', active: true }
+			];
+			const form = document.getElementById('add-form');
+			const nameInput = document.getElementById('player-name');
+			const roster = document.getElementById('roster');
+			const count = document.getElementById('player-count');
+			const empty = document.getElementById('empty-roster');
+			const error = document.getElementById('error-message');
+			const results = document.getElementById('results');
+			const teamOnePlayer = document.getElementById('team-one-player');
+			const partnerPicker = document.getElementById('partner-picker');
+			const partnerList = document.getElementById('partner-list');
+			const partnerSummary = document.getElementById('partner-summary');
+			const selectedPartners = new Set();
+			const knownPartners = new Set();
+
+			function renderPartnerOptions() {
+				const anchor = players[Number(teamOnePlayer.value)];
+				const eligible = players.filter((player) => player.active && player !== anchor);
+				eligible.forEach((player) => {
+					if (!knownPartners.has(player)) selectedPartners.add(player);
+					knownPartners.add(player);
+				});
+				for (const player of selectedPartners) {
+					if (!eligible.includes(player)) selectedPartners.delete(player);
+				}
+				partnerList.replaceChildren();
+				if (!eligible.length) {
+					const emptyOption = document.createElement('p');
+					emptyOption.className = 'partner-empty';
+					emptyOption.textContent = 'Ingen andre aktive spillere';
+					partnerList.append(emptyOption);
+				} else {
+					eligible.forEach((player, index) => {
+						const label = document.createElement('label');
+						label.className = 'partner-option';
+						const checkbox = document.createElement('input');
+						checkbox.type = 'checkbox';
+						checkbox.checked = selectedPartners.has(player);
+						checkbox.setAttribute('aria-label', player.name);
+						checkbox.addEventListener('change', () => {
+							if (checkbox.checked) selectedPartners.add(player);
+							else selectedPartners.delete(player);
+							updatePartnerSummary();
+						});
+						const name = document.createElement('span');
+						name.textContent = player.name;
+						label.append(checkbox, name);
+						partnerList.append(label);
+					});
+				}
+				updatePartnerSummary();
+			}
+
+			function updatePartnerSummary() {
+				const names = players.filter((player) => selectedPartners.has(player)).map((player) => player.name);
+				partnerSummary.textContent = names.length ? names.join(', ') : 'Ingen valgt';
+			}
+
+			function renderRoster() {
+				const previousChoice = teamOnePlayer.value;
+				const activePlayers = players.filter((player) => player.active);
+				teamOnePlayer.replaceChildren();
+				activePlayers.forEach((player) => {
+					const option = document.createElement('option');
+					option.value = String(players.indexOf(player));
+					option.textContent = player.name;
+					teamOnePlayer.append(option);
+				});
+				if (activePlayers.some((player) => String(players.indexOf(player)) === previousChoice)) {
+					teamOnePlayer.value = previousChoice;
+				}
+				teamOnePlayer.disabled = activePlayers.length === 0;
+				renderPartnerOptions();
+				roster.replaceChildren();
+				players.forEach((player, index) => {
+					const item = document.createElement('li');
+					item.className = `player${player.active ? '' : ' inactive'}`;
+
+					const toggle = document.createElement('button');
+					toggle.type = 'button';
+					toggle.className = 'player-toggle';
+					toggle.setAttribute('aria-pressed', String(player.active));
+					toggle.setAttribute('aria-label', `${player.active ? 'Udeluk' : 'Medtag'} ${player.name}`);
+					const dot = document.createElement('span');
+					dot.className = 'dot';
+					dot.setAttribute('aria-hidden', 'true');
+					const label = document.createElement('span');
+					label.textContent = player.name;
+					const status = document.createElement('span');
+					status.className = 'status';
+					status.textContent = player.active ? 'Aktiv' : 'Udelukket';
+					toggle.append(dot, label, status);
+					toggle.addEventListener('click', () => {
+						player.active = !player.active;
+						renderRoster();
+					});
+
+					const remove = document.createElement('button');
+					remove.type = 'button';
+					remove.className = 'remove-button';
+					remove.textContent = '×';
+					remove.setAttribute('aria-label', `Fjern ${player.name}`);
+					remove.addEventListener('click', () => {
+						players.splice(index, 1);
+						renderRoster();
+					});
+
+					item.append(toggle, remove);
+					roster.append(item);
+				});
+				count.textContent = `${players.length} ${players.length === 1 ? 'spiller' : 'spillere'}`;
+				empty.hidden = players.length > 0;
+			}
+
+			teamOnePlayer.addEventListener('change', renderPartnerOptions);
+
+			form.addEventListener('submit', (event) => {
+				event.preventDefault();
+				const name = nameInput.value.trim();
+				if (!name) {
+					nameInput.focus();
+					return;
+				}
+				players.push({ name, active: true });
+				nameInput.value = '';
+				error.hidden = true;
+				results.hidden = true;
+				renderRoster();
+				nameInput.focus();
+			});
+
+			function shuffle(items) {
+				const shuffled = [...items];
+				for (let i = shuffled.length - 1; i > 0; i--) {
+					const j = Math.floor(Math.random() * (i + 1));
+					[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+				}
+				return shuffled;
+			}
+
+			function showTeams(teamOne, teamTwo, sitting) {
+				const fillTeam = (element, team) => {
+					element.replaceChildren();
+					team.forEach((player) => {
+						const name = document.createElement('p');
+						name.textContent = player.name;
+						element.append(name);
+					});
+				};
+				fillTeam(document.getElementById('team-one'), teamOne);
+				fillTeam(document.getElementById('team-two'), teamTwo);
+				const sittingCard = document.getElementById('sitting-card');
+				sittingCard.hidden = sitting.length === 0;
+				document.getElementById('sitting-list').textContent = sitting.length
+					? sitting.map((player) => `${player.name}${player.active ? '' : ' (udelukket)'}`).join(', ')
+					: '';
+				results.hidden = false;
+			}
+
+			document.getElementById('generate').addEventListener('click', () => {
+				const active = players.filter((player) => player.active);
+				if (active.length < 4) {
+					error.textContent = `Du skal have mindst 4 aktive spillere for at lave hold. Der ${active.length === 1 ? 'er' : 'er'} ${active.length} aktive lige nu.`;
+					error.hidden = false;
+					results.hidden = true;
+					return;
+				}
+
+				error.hidden = true;
+				const anchor = players[Number(teamOnePlayer.value)];
+				const candidates = shuffle(active.filter((player) => player !== anchor && selectedPartners.has(player)));
+				if (!candidates.length) {
+					error.textContent = 'Vælg mindst én partner til Hold 1.';
+					error.hidden = false;
+					results.hidden = true;
+					return;
+				}
+				const partner = candidates[Math.floor(Math.random() * candidates.length)];
+				const otherPlayers = shuffle(active.filter((player) => player !== anchor && player !== partner));
+				const teamTwo = otherPlayers.slice(0, 2);
+				const selected = new Set([anchor, partner, ...teamTwo]);
+				showTeams([anchor, partner], teamTwo, players.filter((player) => !selected.has(player)));
+			});
+
+			document.getElementById('distribute').addEventListener('click', () => {
+				const active = shuffle(players.filter((player) => player.active));
+				const teamOne = active.filter((_, index) => index % 2 === 0);
+				const teamTwo = active.filter((_, index) => index % 2 === 1);
+				showTeams(teamOne, teamTwo, players.filter((player) => !player.active));
+				error.hidden = true;
+			});
+
+			renderRoster();
+		})();
+	</script>
+</body>
+</html>
